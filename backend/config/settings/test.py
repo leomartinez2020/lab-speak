@@ -11,3 +11,5 @@ SECRET_KEY = env("DJANGO_SECRET_KEY", default="") or "test-only-insecure-key"
 DEBUG = False
 DATABASES = {"default": database_config("DATABASE_URL_DIRECT")}
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+# No collectstatic in tests; stop WhiteNoise warning about a missing STATIC_ROOT.
+STATIC_ROOT = None

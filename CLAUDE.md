@@ -29,6 +29,15 @@ Run these from `backend/`:
 - Environment values come from `.env` at the repo root locally and from Secret Manager in production.
 - The app uses Neon's pooled `DATABASE_URL`, with `CONN_MAX_AGE=0` and `DISABLE_SERVER_SIDE_CURSORS=True`.
 
+## Deploy (`deploy/`, bash; GCP project `lab-speak`, region `us-east4`)
+- Names live in `deploy/config.sh`.
+- One-time setup: `bash deploy/setup.sh`. It enables APIs and creates the image repo and service accounts.
+- Secrets: the **human** runs `bash deploy/set-secrets.sh`. It reads `PRODUCTION_DATABASE_URL*` from `.env` into Secret Manager and generates the Django key. Never run it yourself or print secret values.
+- Deploy: `bash deploy/deploy.sh`. It builds with Cloud Build, runs the `labspeak-migrate` job, deploys `labspeak-api` and runs the smoke check.
+- Smoke check: `bash deploy/smoke.sh https://<service-url>`
+- Prod DB commands: the **human** runs `bash deploy/with-prod-db.sh seed_words|createsuperuser` in their own terminal.
+- Runtime: gunicorn and WhiteNoise. The service is public, with min 0 and max 2 instances. The runtime service account `labspeak-run` can only read its 3 secrets.
+
 ## CI
 - The workflow is `.github/workflows/ci.yml`. It runs ruff, a format check, `makemigrations --check`, a schema drift check and pytest.
 - CI uses a Postgres 17 service container, never Neon, and needs no secrets.

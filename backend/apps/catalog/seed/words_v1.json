@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "accent": "en-US",
+  "note": "IPA and respellings are drafts. Words stay unpublished until a reviewer checks the IPA against a dictionary and fills in source_note in admin.",
+  "categories": [
+    {"name": "Chemistry", "slug": "chemistry"},
+    {"name": "Biology", "slug": "biology"},
+    {"name": "Computing", "slug": "computing"},
+    {"name": "Math", "slug": "math"},
+    {"name": "Physics", "slug": "physics"}
+  ],
+  "words": [
+    {
+      "text": "stoichiometry", "slug": "stoichiometry", "category": "chemistry",
+      "ipa": "/ˌstɔɪ.kiˈɑː.mə.tri/", "respelling": "stoy-kee-AH-muh-tree", "difficulty": 3,
+      "definition": "The calculation of the amounts of substances that take part in a chemical reaction.",
+      "example_sentence": "Use stoichiometry to find how much oxygen the reaction needs.",
+      "tts_text": ""
+    },
+    {
+      "text": "chromatography", "slug": "chromatography", "category": "chemistry",
+      "ipa": "/ˌkroʊ.məˈtɑː.ɡrə.fi/", "respelling": "kroh-muh-TAH-gruh-fee", "difficulty": 3,
+      "definition": "A method for separating the parts of a mixture as they move through a material at different speeds.",
+      "example_sentence": "We used paper chromatography to separate the ink pigments.",
+      "tts_text": ""
+    },
+    {
+      "text": "isomer", "slug": "isomer", "category": "chemistry",
+      "ipa": "/ˈaɪ.sə.mɚ/", "respelling": "EYE-suh-mer", "difficulty": 2,
+      "definition": "A compound with the same molecular formula as another but a different arrangement of atoms.",
+      "example_sentence": "Glucose and fructose are isomers of each other.",
+      "tts_text": ""
+    },
+    {
+      "text": "phenolphthalein", "slug": "phenolphthalein", "category": "chemistry",
+      "ipa": "/ˌfiː.nəlˈθæl.iːn/", "respelling": "fee-nul-THAL-een", "difficulty": 3,
+      "definition": "An indicator that is colorless in acidic solutions and pink in basic ones.",
+      "example_sentence": "Add two drops of phenolphthalein before the titration.",
+      "tts_text": ""
+    },
+    {
+      "text": "catalyst", "slug": "catalyst", "category": "chemistry",
+      "ipa": "/ˈkæt.ə.lɪst/", "respelling": "KAT-uh-list", "difficulty": 1,
+      "definition": "A substance that speeds up a chemical reaction without being used up.",
+      "example_sentence": "Platinum acts as a catalyst in the converter.",
+      "tts_text": ""
+    },
+    {
+      "text": "molecule", "slug": "molecule", "category": "chemistry",
+      "ipa": "/ˈmɑː.lɪ.kjuːl/", "respelling": "MAH-lih-kyool", "difficulty": 1,
+      "definition": "The smallest unit of a substance, made of two or more atoms bonded together.",
+      "example_sentence": "A water molecule has two hydrogen atoms and one oxygen atom.",
+      "tts_text": ""
+    },
+    {
+      "text": "enzyme", "slug": "enzyme", "category": "biology",
+      "ipa": "/ˈɛn.zaɪm/", "respelling": "EN-zime", "difficulty": 1,
+      "definition": "A protein that speeds up a chemical reaction in a living organism.",
+      "example_sentence": "The enzyme amylase breaks down starch into sugar.",
+      "tts_text": ""
+    },
+    {
+      "text": "mitochondria", "slug": "mitochondria", "category": "biology",
+      "ipa": "/ˌmaɪ.təˈkɑːn.dri.ə/", "respelling": "my-tuh-KAHN-dree-uh", "difficulty": 2,
+      "definition": "Structures inside cells that produce most of the cell's energy (singular: mitochondrion).",
+      "example_sentence": "Muscle cells contain many mitochondria.",
+      "tts_text": ""
+    },
+    {
+      "text": "chlorophyll", "slug": "chlorophyll", "category": "biology",
+      "ipa": "/ˈklɔːr.ə.fɪl/", "respelling": "KLOR-uh-fil", "difficulty": 2,
+      "definition": "The green pigment in plants that absorbs light for photosynthesis.",
+      "example_sentence": "Leaves look green because chlorophyll reflects green light.",
+      "tts_text": ""
+    },
+    {
+      "text": "meiosis", "slug": "meiosis", "category": "biology",
+      "ipa": "/maɪˈoʊ.sɪs/", "respelling": "my-OH-sis", "difficulty": 2,
+      "definition": "Cell division that produces four cells, each with half the number of chromosomes.",
+      "example_sentence": "Meiosis produces egg and sperm cells.",
+      "tts_text": ""
+    },
+    {
+      "text": "chromosome", "slug": "chromosome", "category": "biology",
+      "ipa": "/ˈkroʊ.mə.soʊm/", "respelling": "KROH-muh-sohm", "difficulty": 1,
+      "definition": "A thread-like structure of DNA and protein that carries genetic information.",
+      "example_sentence": "Human cells usually have 46 chromosomes.",
+      "tts_text": ""
+    },
+    {
+      "text": "cytoplasm", "slug": "cytoplasm", "category": "biology",
+      "ipa": "/ˈsaɪ.t̬oʊ.plæz.əm/", "respelling": "SY-toh-plaz-um", "difficulty": 2,
+      "definition": "The gel-like material inside a cell, outside the nucleus.",
+      "example_sentence": "Ribosomes float in the cytoplasm.",
+      "tts_text": ""
+    },
+    {
+      "text": "cache", "slug": "cache", "category": "computing",
+      "ipa": "/kæʃ/", "respelling": "KASH", "difficulty": 1,
+      "definition": "A small, fast store of recently used data, kept to speed up later requests.",
+      "example_sentence": "Clear the browser cache and reload the page.",
+      "tts_text": ""
+    },
+    {
+      "text": "schema", "slug": "schema", "category": "computing",
+      "ipa": "/ˈskiː.mə/", "respelling": "SKEE-muh", "difficulty": 2,
+      "definition": "A formal description of how data is structured, such as the tables in a database.",
+      "example_sentence": "We changed the database schema to add a new column.",
+      "tts_text": ""
+    },
+    {
+      "text": "algorithm", "slug": "algorithm", "category": "computing",
+      "ipa": "/ˈæl.ɡə.rɪ.ðəm/", "respelling": "AL-guh-rith-um", "difficulty": 1,
+      "definition": "A step-by-step procedure for solving a problem or doing a calculation.",
+      "example_sentence": "This sorting algorithm runs in linear time on sorted input.",
+      "tts_text": ""
+    },
+    {
+      "text": "queue", "slug": "queue", "category": "computing",
+      "ipa": "/kjuː/", "respelling": "KYOO", "difficulty": 2,
+      "definition": "A list of items processed in the order they arrive, first in, first out.",
+      "example_sentence": "Jobs wait in the queue until a worker is free.",
+      "tts_text": ""
+    },
+    {
+      "text": "daemon", "slug": "daemon", "category": "computing",
+      "ipa": "/ˈdiː.mən/", "respelling": "DEE-mun", "difficulty": 2,
+      "definition": "A program that runs in the background and provides a service.",
+      "example_sentence": "Restart the SSH daemon after changing its configuration.",
+      "tts_text": ""
+    },
+    {
+      "text": "protocol", "slug": "protocol", "category": "computing",
+      "ipa": "/ˈproʊ.tə.kɑːl/", "respelling": "PROH-tuh-kahl", "difficulty": 1,
+      "definition": "A set of rules for how computers exchange data.",
+      "example_sentence": "HTTPS is the protocol your browser uses for secure pages.",
+      "tts_text": ""
+    },
+    {
+      "text": "hypotenuse", "slug": "hypotenuse", "category": "math",
+      "ipa": "/haɪˈpɑː.tə.nuːs/", "respelling": "hy-PAH-tuh-noos", "difficulty": 2,
+      "definition": "The longest side of a right triangle, opposite the right angle.",
+      "example_sentence": "Use the Pythagorean theorem to find the hypotenuse.",
+      "tts_text": ""
+    },
+    {
+      "text": "theorem", "slug": "theorem", "category": "math",
+      "ipa": "/ˈθɪr.əm/", "respelling": "THEER-um", "difficulty": 2,
+      "definition": "A mathematical statement that has been proved from other statements.",
+      "example_sentence": "The proof of the theorem fills three pages.",
+      "tts_text": ""
+    },
+    {
+      "text": "asymptote", "slug": "asymptote", "category": "math",
+      "ipa": "/ˈæs.ɪm.toʊt/", "respelling": "AS-im-toht", "difficulty": 3,
+      "definition": "A line that a curve gets closer and closer to but never meets.",
+      "example_sentence": "The graph of 1/x has an asymptote at x = 0.",
+      "tts_text": ""
+    },
+    {
+      "text": "coefficient", "slug": "coefficient", "category": "math",
+      "ipa": "/ˌkoʊ.əˈfɪʃ.ənt/", "respelling": "koh-uh-FISH-unt", "difficulty": 2,
+      "definition": "A number that multiplies a variable, such as 3 in 3x.",
+      "example_sentence": "The coefficient of x squared is negative.",
+      "tts_text": ""
+    },
+    {
+      "text": "logarithm", "slug": "logarithm", "category": "math",
+      "ipa": "/ˈlɔː.ɡə.rɪ.ðəm/", "respelling": "LAW-guh-rith-um", "difficulty": 2,
+      "definition": "The power to which a base must be raised to produce a given number.",
+      "example_sentence": "The base-10 logarithm of 1000 is 3.",
+      "tts_text": ""
+    },
+    {
+      "text": "derivative", "slug": "derivative", "category": "math",
+      "ipa": "/dɪˈrɪv.ə.tɪv/", "respelling": "dih-RIV-uh-tiv", "difficulty": 1,
+      "definition": "The rate at which a function changes with respect to its variable.",
+      "example_sentence": "The derivative of x squared is 2x.",
+      "tts_text": ""
+    },
+    {
+      "text": "quantum", "slug": "quantum", "category": "physics",
+      "ipa": "/ˈkwɑːn.təm/", "respelling": "KWAHN-tum", "difficulty": 1,
+      "definition": "The smallest discrete amount of a physical quantity, such as energy.",
+      "example_sentence": "Light energy comes in quanta called photons.",
+      "tts_text": ""
+    },
+    {
+      "text": "photon", "slug": "photon", "category": "physics",
+      "ipa": "/ˈfoʊ.tɑːn/", "respelling": "FOH-tahn", "difficulty": 1,
+      "definition": "A particle of light, carrying a fixed amount of energy.",
+      "example_sentence": "Each photon is absorbed by a single atom.",
+      "tts_text": ""
+    },
+    {
+      "text": "inertia", "slug": "inertia", "category": "physics",
+      "ipa": "/ɪˈnɝː.ʃə/", "respelling": "ih-NUR-shuh", "difficulty": 2,
+      "definition": "The tendency of an object to keep its state of rest or motion unless a force acts on it.",
+      "example_sentence": "Inertia pushes passengers forward when a bus brakes.",
+      "tts_text": ""
+    },
+    {
+      "text": "momentum", "slug": "momentum", "category": "physics",
+      "ipa": "/moʊˈmɛn.təm/", "respelling": "moh-MEN-tum", "difficulty": 1,
+      "definition": "The product of an object's mass and velocity.",
+      "example_sentence": "Total momentum is conserved in the collision.",
+      "tts_text": ""
+    },
+    {
+      "text": "oscillation", "slug": "oscillation", "category": "physics",
+      "ipa": "/ˌɑː.səˈleɪ.ʃən/", "respelling": "ah-suh-LAY-shun", "difficulty": 2,
+      "definition": "A repeated movement back and forth around a central point.",
+      "example_sentence": "The pendulum completes one oscillation every two seconds.",
+      "tts_text": ""
+    },
+    {
+      "text": "thermodynamics", "slug": "thermodynamics", "category": "physics",
+      "ipa": "/ˌθɝː.moʊ.daɪˈnæm.ɪks/", "respelling": "thur-moh-dy-NAM-iks", "difficulty": 3,
+      "definition": "The branch of physics that deals with heat, work and energy.",
+      "example_sentence": "The second law of thermodynamics says entropy tends to increase.",
+      "tts_text": ""
+    }
+  ]
+}

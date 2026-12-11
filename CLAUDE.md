@@ -16,7 +16,11 @@ Run these from `backend/`:
 - Lint: `uv run ruff check .`, then `uv run ruff format .`
 - Migrations check: `uv run python manage.py makemigrations --check --dry-run`
 - Migrate: `uv run python manage.py migrate --settings=config.settings.migrate`. This uses the direct URL and never runs at container start.
-- Dev server: `uv run python manage.py runserver` with `config.settings.dev`
+- Dev server: `uv run python manage.py runserver` with `config.settings.dev`. Admin is at `/admin/`.
+- Admin user: `uv run python manage.py createsuperuser`
+- Seed words: `uv run python manage.py seed_words [--update] [--dry-run] [--file PATH]`
+  - The seed file is `apps/catalog/seed/words_v1.json`. Bump the version if its format changes.
+  - Re-running only adds missing words. `--update` overwrites content fields but never `is_published` or `source_note`.
 
 ## Settings
 - The settings modules are `config/settings/{base,dev,prod,test,migrate}.py`.
@@ -28,3 +32,5 @@ Run these from `backend/`:
 - `AUTH_USER_MODEL = "accounts.User"`
 - Data rules (unique, ranges) are database constraints, not only validation. Test them with `IntegrityError`.
 - Choice values match the spec exactly, for example ratings `again`, `hard`, `good`.
+- IPA and respellings are US English (General American).
+- Drafted IPA stays unpublished until a human checks it. Admin will not publish a word that has no `source_note`.

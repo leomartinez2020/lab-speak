@@ -1,0 +1,23 @@
+# Local Postgres for development without a Neon account.
+# Point DATABASE_URL and DATABASE_URL_DIRECT at it:
+#   postgres://labspeak:labspeak@localhost:5432/labspeak
+# Fake TTS and storage services arrive with steps 5-6.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: labspeak
+      POSTGRES_PASSWORD: labspeak
+      POSTGRES_DB: labspeak
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U labspeak"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

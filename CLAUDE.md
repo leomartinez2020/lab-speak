@@ -24,6 +24,17 @@ Run these from `backend/`:
   - The seed file is `apps/catalog/seed/words_v1.json`. Bump the version if its format changes.
   - Re-running only adds missing words. `--update` overwrites content fields but never `is_published` or `source_note`.
 
+## TTS trial (step 5, `backend/scripts/tts_trial.py`)
+This script runs alone, with no Django. Run these from `backend/`:
+- `uv run python scripts/tts_trial.py [--dry-run] [--model M] [--voice V] [--force] [--word SLUG --text RESPELLING]`
+- The output goes to `tts_trial_output/{model}_{voice}/`, which is gitignored.
+- Gemini TTS uses the Interactions API (`client.interactions.create`) with `api_version` `v1beta`.
+  - The transcript holds only the words to speak. Tone and pace go in `speech_metadata.style`.
+  - Unary output is WAV, 24 kHz, mono, 16-bit.
+- google-genai is pinned `>=2.25.0,<3`, because 3.x changed its defaults.
+- Interactions errors carry `status_code`, not `code`.
+- Live test (real Gemini, opt-in): `uv run pytest -m live`. The default run excludes it.
+
 ## Settings
 - The settings modules are `config/settings/{base,dev,prod,test,migrate}.py`.
 - Environment values come from `.env` at the repo root locally and from Secret Manager in production.

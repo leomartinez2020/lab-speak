@@ -18,6 +18,8 @@ Run these from `backend/`:
 - Migrate: `uv run python manage.py migrate --settings=config.settings.migrate`. This uses the direct URL and never runs at container start.
 - Dev server: `uv run python manage.py runserver` with `config.settings.dev`. Admin is at `/admin/`.
 - Admin user: `uv run python manage.py createsuperuser`
+- API: served under `/api/v1/`. Swagger UI is at `/api/v1/docs/` and the schema at `/api/v1/schema/`.
+- OpenAPI schema: after any API change, regenerate it with `uv run python manage.py spectacular --validate --fail-on-warn --file openapi.yaml` and commit it. A test and CI fail if it's stale.
 - Seed words: `uv run python manage.py seed_words [--update] [--dry-run] [--file PATH]`
   - The seed file is `apps/catalog/seed/words_v1.json`. Bump the version if its format changes.
   - Re-running only adds missing words. `--update` overwrites content fields but never `is_published` or `source_note`.
@@ -27,7 +29,14 @@ Run these from `backend/`:
 - Environment values come from `.env` at the repo root locally and from Secret Manager in production.
 - The app uses Neon's pooled `DATABASE_URL`, with `CONN_MAX_AGE=0` and `DISABLE_SERVER_SIDE_CURSORS=True`.
 
+## CI
+- The workflow is `.github/workflows/ci.yml`. It runs ruff, a format check, `makemigrations --check`, a schema drift check and pytest.
+- CI uses a Postgres 17 service container, never Neon, and needs no secrets.
+- Line endings are LF (see `.gitattributes`).
+
 ## Conventions
+- The public API returns only published words, and only approved audio.
+- The API uses JSON only. Anonymous requests are throttled; `/health/` is not throttled and makes no database queries.
 - Apps live in `backend/apps/<name>`, with labels `accounts`, `catalog` and `practice`.
 - `AUTH_USER_MODEL = "accounts.User"`
 - Data rules (unique, ranges) are database constraints, not only validation. Test them with `IntegrityError`.

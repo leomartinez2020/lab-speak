@@ -1,0 +1,272 @@
+openapi: 3.0.3
+info:
+  title: LabSpeak API
+  version: 1.0.0
+  description: Pronunciation trainer for scientific and technical English.
+paths:
+  /api/v1/categories/:
+    get:
+      operationId: categories_list
+      description: Categories with the number of published words in each.
+      tags:
+      - categories
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+          description: ''
+  /api/v1/health/:
+    get:
+      operationId: health_retrieve
+      description: Liveness check. Touches no database, and is never throttled.
+      tags:
+      - health
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+  /api/v1/words/:
+    get:
+      operationId: words_list
+      description: Published words. Unpublished words are never returned.
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+          minLength: 1
+          pattern: ^[-a-zA-Z0-9_]+$
+        description: Category slug.
+      - in: query
+        name: difficulty
+        schema:
+          enum:
+          - 1
+          - 2
+          - 3
+          type: integer
+        description: |-
+          * `1` - Easy
+          * `2` - Medium
+          * `3` - Hard
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: query
+        name: search
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description: Case-insensitive match on text, respelling and definition.
+      tags:
+      - words
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedWordListList'
+          description: ''
+  /api/v1/words/{slug}/:
+    get:
+      operationId: words_retrieve
+      description: Published words. Unpublished words are never returned.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - words
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WordDetail'
+          description: ''
+components:
+  schemas:
+    AudioUrls:
+      type: object
+      description: Presigned URLs for approved audio, or null while none is approved.
+      properties:
+        normal:
+          type: string
+          format: uri
+          nullable: true
+        slow:
+          type: string
+          format: uri
+          nullable: true
+      required:
+      - normal
+      - slow
+    Category:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        slug:
+          type: string
+          maxLength: 100
+          pattern: ^[-a-zA-Z0-9_]+$
+        word_count:
+          type: integer
+          readOnly: true
+          description: Published words only.
+      required:
+      - name
+      - slug
+      - word_count
+    CategoryRef:
+      type: object
+      properties:
+        slug:
+          type: string
+          maxLength: 100
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 100
+      required:
+      - name
+      - slug
+    DifficultyEnum:
+      enum:
+      - 1
+      - 2
+      - 3
+      type: integer
+      description: |-
+        * `1` - Easy
+        * `2` - Medium
+        * `3` - Hard
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+      - status
+    PaginatedWordListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/WordList'
+    WordDetail:
+      type: object
+      properties:
+        slug:
+          type: string
+          maxLength: 120
+          pattern: ^[-a-zA-Z0-9_]+$
+        text:
+          type: string
+          maxLength: 100
+        ipa:
+          type: string
+          maxLength: 200
+        respelling:
+          type: string
+          description: 'For example: EN-zime'
+          maxLength: 200
+        difficulty:
+          allOf:
+          - $ref: '#/components/schemas/DifficultyEnum'
+          minimum: 0
+          maximum: 32767
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryRef'
+          readOnly: true
+        definition:
+          type: string
+        example_sentence:
+          type: string
+        audio:
+          allOf:
+          - $ref: '#/components/schemas/AudioUrls'
+          readOnly: true
+      required:
+      - audio
+      - category
+      - definition
+      - difficulty
+      - example_sentence
+      - ipa
+      - respelling
+      - slug
+      - text
+    WordList:
+      type: object
+      properties:
+        slug:
+          type: string
+          maxLength: 120
+          pattern: ^[-a-zA-Z0-9_]+$
+        text:
+          type: string
+          maxLength: 100
+        ipa:
+          type: string
+          maxLength: 200
+        respelling:
+          type: string
+          description: 'For example: EN-zime'
+          maxLength: 200
+        difficulty:
+          allOf:
+          - $ref: '#/components/schemas/DifficultyEnum'
+          minimum: 0
+          maximum: 32767
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryRef'
+          readOnly: true
+      required:
+      - category
+      - difficulty
+      - ipa
+      - respelling
+      - slug
+      - text

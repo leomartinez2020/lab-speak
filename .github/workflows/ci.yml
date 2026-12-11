@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: labspeak
+          POSTGRES_PASSWORD: labspeak
+          POSTGRES_DB: labspeak
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U labspeak"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    # CI uses a throwaway Postgres; no secrets, never Neon. Tests never call Gemini or S3.
+    env:
+      DJANGO_SECRET_KEY: ci-insecure-not-a-secret
+      DATABASE_URL: postgres://labspeak:labspeak@localhost:5432/labspeak
+      DATABASE_URL_DIRECT: postgres://labspeak:labspeak@localhost:5432/labspeak
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Format
+        run: uv run ruff format --check .
+
+      - name: Migrations are up to date
+        run: uv run python manage.py makemigrations --check --dry-run
+
+      - name: OpenAPI schema is up to date
+        run: |
+          uv run python manage.py spectacular --validate --fail-on-warn --file "$RUNNER_TEMP/openapi.yaml"
+          diff -u openapi.yaml "$RUNNER_TEMP/openapi.yaml"
+
+      - name: Tests
+        run: uv run pytest

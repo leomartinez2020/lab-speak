@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Smoke-test a deployed URL. Usage: bash deploy/smoke.sh https://<service-url>
+# Smoke-test a deployed URL. Usage: bash deploy/smoke.sh https://<url>
+# Set SMOKE_SPA=1 when the URL is Firebase Hosting, to also check the Vue app.
 set -euo pipefail
 BASE="${1:?usage: smoke.sh https://<service-url>}"
 BASE="${BASE%/}"
@@ -22,6 +23,10 @@ check() {  # name, path, expected substring (optional)
   LAST_BODY="$body"
 }
 
+if [[ "${SMOKE_SPA:-}" == 1 ]]; then
+  check "spa index"   /                    'id="app"'
+  check "spa route"   /words/enzyme        'id="app"'
+fi
 check "health"      /api/v1/health/      '"status":"ok"'
 check "categories"  /api/v1/categories/  '['
 check "swagger ui"  /api/v1/docs/

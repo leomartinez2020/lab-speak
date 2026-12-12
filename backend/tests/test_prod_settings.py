@@ -49,7 +49,8 @@ def test_prod_settings_values():
         "'cookies': [s.SESSION_COOKIE_SECURE, s.CSRF_COOKIE_SECURE], "
         "'hosts': s.ALLOWED_HOSTS, 'csrf': s.CSRF_TRUSTED_ORIGINS, "
         "'conn_max_age': s.DATABASES['default']['CONN_MAX_AGE'], "
-        "'no_server_cursors': s.DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS']}))"
+        "'no_server_cursors': s.DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'], "
+        "'session_cookie': s.SESSION_COOKIE_NAME, 'csrf_sessions': s.CSRF_USE_SESSIONS}))"
     )
     result = run(["-c", script])
     assert result.returncode == 0, result.stderr
@@ -68,6 +69,9 @@ def test_prod_settings_values():
     assert values["csrf"] == ["https://labspeak-api-123.us-east4.run.app"]
     assert values["conn_max_age"] == 0
     assert values["no_server_cursors"] is True
+    # Firebase Hosting only forwards the `__session` cookie.
+    assert values["session_cookie"] == "__session"
+    assert values["csrf_sessions"] is True
 
 
 def test_prod_refuses_to_start_without_secret_key():
@@ -80,3 +84,15 @@ def test_prod_refuses_to_start_without_s3_storage():
     result = run(["-c", "import django; django.setup()"], AUDIO_STORAGE="fake")
     assert result.returncode != 0
     assert "Production needs AUDIO_STORAGE=s3" in result.stderr
+
+
+def test_aws_credentials_with_whitespace_are_refused():
+
+    for name in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"):
+        for bad in ("abc\r", " abc", "abc\n"):
+            result = run(["manage.py", "check"], **{name: bad})
+            assert result.returncode != 0, (name, repr(bad))
+            assert f"{name} has leading or trailing whitespace" in result.stderr
+            assert "abc" not in result.stderr.split("ImproperlyConfigured")[-1]
+    clean = run(["manage.py", "check"], AWS_ACCESS_KEY_ID="abc", AWS_SECRET_ACCESS_KEY="def")
+    assert clean.returncode == 0, clean.stderr

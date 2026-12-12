@@ -48,8 +48,28 @@ This script runs alone, with no Django. Run these from `backend/`:
   - The transcript holds only the words to speak. Tone and pace go in `speech_metadata.style`.
   - Unary output is WAV, 24 kHz, mono, 16-bit.
 - google-genai is pinned `>=2.25.0,<3`, because 3.x changed its defaults.
+- Each Gemini call times out after 90 s (`REQUEST_TIMEOUT_MS` in `services/tts.py`; the SDK option is in milliseconds). A timeout raises the SDK's `APITimeoutError` (the httpx error is its `__cause__`) and is retried like 429 and 5xx.
 - Interactions errors carry `status_code`, not `code`.
 - Live test (real Gemini, opt-in): `uv run pytest -m live`. The default run excludes it.
+
+## Frontend (`frontend/`, Vue 3 + TypeScript strict, Vite, Pinia, Vue Router)
+Run these from `frontend/`:
+- Dev: `npm run dev`, with Django's `runserver` on :8000. Vite proxies `/api`, `/admin`, `/static` and `/dev-audio` to it.
+- Checks: `npm run lint:check` (oxlint + eslint), `npm run type-check` (vue-tsc), `npx vitest run`, `npx playwright test`
+  - Playwright runs against the production build, with the API mocked by `e2e/support/mockApi.ts`. Page objects are in `e2e/pages/`.
+  - `E2E_BASE_URL=https://lab-speak.web.app npx playwright test live` is an opt-in smoke test of the deployed site.
+- API types: `npm run gen:types` regenerates `src/types/api.d.ts` from `backend/openapi.yaml`. Commit the result; CI fails on drift.
+  - It uses pinned `openapi-typescript@7.13.0` with TypeScript 5 through `npx`, because it doesn't support the app's TypeScript 6. Prettier ignores the file.
+- The API client is `src/api/` (openapi-fetch, same-origin `/api/v1`). Errors become `ApiError` with a status (0 means network error).
+- Colour tokens live in `src/styles/tokens.ts`. A test checks every text/background pair against WCAG AA, so change colours there.
+- Presigned audio URLs expire after 15 minutes. `useAudioPlayer` refetches the word when its data is older than 12 minutes, and retries once after a failed play.
+
+## Firebase Hosting
+- Config: `firebase.json` and `.firebaserc`. The site is `lab-speak`, at https://lab-speak.web.app.
+- `/api/**`, `/admin/**` and `/static/**` are rewritten to Cloud Run `labspeak-api` (us-east4). Everything else falls back to `index.html`.
+- Hosting strips every cookie except `__session`, so prod uses `SESSION_COOKIE_NAME="__session"` and `CSRF_USE_SESSIONS=True`.
+- Deploy the frontend: `bash deploy/deploy-frontend.sh`. It builds, deploys, then runs the smoke check with `SMOKE_SPA=1`.
+- `deploy.sh` adds the Firebase domains to `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`.
 
 ## Settings
 - The settings modules are `config/settings/{base,dev,prod,test,migrate}.py`.
@@ -66,7 +86,9 @@ This script runs alone, with no Django. Run these from `backend/`:
 - Runtime: gunicorn and WhiteNoise. The service is public, with min 0 and max 2 instances. The runtime service account `labspeak-run` can only read its secrets (Django key, database URLs, AWS key).
 
 ## CI
-- The workflow is `.github/workflows/ci.yml`. It runs ruff, a format check, `makemigrations --check`, a schema drift check and pytest.
+- The workflow is `.github/workflows/ci.yml`.
+  - The backend job runs ruff, a format check, `makemigrations --check`, a schema drift check and pytest.
+  - The frontend job runs a type-generation drift check, lint, vue-tsc, Vitest and Playwright.
 - CI uses a Postgres 17 service container, never Neon, and needs no secrets.
 - Line endings are LF (see `.gitattributes`).
 

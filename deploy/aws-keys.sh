@@ -13,7 +13,8 @@ if (( count >= 2 )); then
 fi
 
 read -r KEY_ID KEY_SECRET < <(aws iam create-access-key --user-name "$AWS_APP_USER" \
-  --query 'AccessKey.[AccessKeyId,SecretAccessKey]' --output text)
+  --query 'AccessKey.[AccessKeyId,SecretAccessKey]' --output text | tr -d '\r')
+# (aws.exe on Windows ends lines with CRLF; a stray \r breaks every S3 signature.)
 [[ -n "$KEY_ID" && -n "$KEY_SECRET" ]] || { echo "could not create an access key" >&2; exit 1; }
 echo "== Created access key ...${KEY_ID: -4} for $AWS_APP_USER"
 

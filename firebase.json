@@ -1,0 +1,24 @@
+{
+  "hosting": {
+    "site": "lab-speak",
+    "public": "frontend/dist",
+    "cleanUrls": true,
+    "ignore": ["firebase.json", "**/.*"],
+    "rewrites": [
+      { "source": "/api/**", "run": { "serviceId": "labspeak-api", "region": "us-east4" } },
+      { "source": "/admin/**", "run": { "serviceId": "labspeak-api", "region": "us-east4" } },
+      { "source": "/static/**", "run": { "serviceId": "labspeak-api", "region": "us-east4" } },
+      { "source": "**", "destination": "/index.html" }
+    ],
+    "headers": [
+      {
+        "source": "/assets/**",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      },
+      {
+        "source": "/index.html",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      }
+    ]
+  }
+}

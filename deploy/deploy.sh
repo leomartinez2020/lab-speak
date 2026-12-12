@@ -39,14 +39,16 @@ gc run deploy "$SERVICE" --region="$REGION" --image="$REF" \
   --service-account="$RUN_SA" --allow-unauthenticated \
   --min-instances=0 --max-instances=2 --memory=512Mi --cpu=1 --timeout=60 \
   --set-secrets="${SECRETS},${AWS_SECRETS}" \
-  --set-env-vars="$(hosts_env "$HOST")"
+  --set-env-vars="$(hosts_env "$HOST,$FIREBASE_HOSTS")"
 
-# Cloud Run may also serve a second (hash-based) URL. Allow every URL it reports.
+# Cloud Run may also serve a second (hash-based) URL. Allow every URL it reports,
+# plus the Firebase Hosting domains that rewrite /api and /admin to this service.
 urls="$(gc run services describe "$SERVICE" --region="$REGION" \
   --format="value(metadata.annotations['run.googleapis.com/urls'])")"
 all_hosts="$(python -c 'import json,sys; u=json.loads(sys.argv[1] or "[]"); \
 print(",".join(sorted({x.split("://",1)[1].rstrip("/") for x in u})))' "$urls")"
-if [[ -n "$all_hosts" && "$all_hosts" != "$HOST" ]]; then
+all_hosts="${all_hosts:-$HOST},$FIREBASE_HOSTS"
+if [[ "$all_hosts" != "$HOST,$FIREBASE_HOSTS" ]]; then
   echo "== Allowing all service URLs: $all_hosts"
   gc run services update "$SERVICE" --region="$REGION" \
     --update-env-vars="$(hosts_env "$all_hosts")"

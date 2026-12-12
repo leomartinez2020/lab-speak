@@ -20,7 +20,10 @@ from typing import Protocol
 
 from django.conf import settings
 
-RETRY_DELAYS = (1, 2, 4)  # seconds; exponential backoff on 429 and 5xx
+RETRY_DELAYS = (1, 2, 4)  # seconds; exponential backoff on 429, 5xx and network errors
+# Without a timeout a Gemini call that never answers hangs generate_audio forever.
+# A normal call takes about 20 s. The SDK option is in milliseconds.
+REQUEST_TIMEOUT_MS = 90_000
 
 
 class TTSClient(Protocol):
@@ -70,7 +73,14 @@ def is_retryable(error: Exception) -> bool:
         return status == 429 or status >= 500
     import httpx
 
-    return isinstance(error, httpx.TransportError)
+    # The Interactions client wraps timeouts and connection failures in its own
+    # APITimeoutError / APIConnectionError, with the httpx error as the cause.
+    seen: BaseException | None = error
+    while seen is not None:
+        if isinstance(seen, httpx.TransportError):
+            return True
+        seen = seen.__cause__ or seen.__context__
+    return False
 
 
 def with_retries(call: Callable[[], bytes], sleep: Callable[[float], None] = time.sleep) -> bytes:
@@ -90,7 +100,9 @@ class GeminiTTS:
             from google import genai
 
             # The TTS docs pin v1beta; google-genai 3.x would otherwise default to v1.
-            client = genai.Client(http_options={"api_version": "v1beta"})
+            client = genai.Client(
+                http_options={"api_version": "v1beta", "timeout": REQUEST_TIMEOUT_MS}
+            )
         self.client = client
         self.sleep = sleep
 

@@ -28,3 +28,7 @@ tts_trial_output/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Firebase CLI
+.firebase/
+firebase-debug*.log

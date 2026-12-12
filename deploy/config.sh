@@ -44,3 +44,7 @@ AWS_POLICY_NAME="labspeak-audio-rw"
 AWS_POLICY_ARN="arn:aws:iam::${AWS_ACCOUNT}:policy/${AWS_POLICY_NAME}"
 SECRET_AWS_KEY_ID="aws-access-key-id"
 SECRET_AWS_SECRET="aws-secret-access-key"
+
+# --- Firebase Hosting (spec section 3) ---
+FIREBASE_SITE="lab-speak"
+FIREBASE_HOSTS="${FIREBASE_SITE}.web.app,${FIREBASE_SITE}.firebaseapp.com"

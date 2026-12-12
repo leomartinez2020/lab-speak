@@ -287,6 +287,57 @@ def test_gemini_gives_up_after_three_retries():
     assert sleeps == [1, 2, 4] and len(interactions.calls) == 4
 
 
+class SdkTimeoutError(Exception):
+    """Like the SDK's APITimeoutError: no status code, the httpx error as its cause."""
+
+
+def sdk_timeout():
+    import httpx
+
+    try:
+        raise httpx.ReadTimeout("timed out")
+    except httpx.ReadTimeout as cause:
+        try:
+            raise SdkTimeoutError("Request timed out.") from cause
+        except SdkTimeoutError as error:
+            return error
+
+
+def test_gemini_client_sets_a_request_timeout(monkeypatch):
+    from google import genai
+
+    seen = {}
+    monkeypatch.setattr(genai, "Client", lambda **kwargs: seen.update(kwargs) or object())
+    GeminiTTS()
+    assert seen["http_options"] == {"api_version": "v1beta", "timeout": 90_000}
+
+
+def test_gemini_retries_a_wrapped_timeout_then_succeeds():
+    client, interactions, sleeps = gemini(sdk_timeout())
+    inspect_wav(client.synthesize("enzyme", "s", MODEL, VOICE))
+    assert sleeps == [1] and len(interactions.calls) == 2
+
+
+def test_gemini_does_not_retry_unrelated_errors_without_status():
+    client, _, sleeps = gemini(ValueError("bad input"))
+    with pytest.raises(ValueError):
+        client.synthesize("enzyme", "s", MODEL, VOICE)
+    assert sleeps == []
+
+
+def test_repeated_timeouts_mark_the_asset_failed_and_the_run_continues(word):
+    client, interactions, sleeps = gemini(*[sdk_timeout() for _ in range(4)])
+    store = MemoryStorage()
+
+    outcomes = generate(word, client, store)
+
+    # normal: 4 timed-out attempts, then failed; slow: the next call succeeds.
+    assert sleeps == [1, 2, 4] and len(interactions.calls) == 5
+    assert [o.action for o in outcomes] == ["failed", "generated"]
+    failed = AudioAsset.objects.get(word=word, variant="normal")
+    assert failed.status == "failed" and "timed out" in failed.error
+
+
 # --- S3 storage (botocore Stubber, no network) ------------------------------------
 
 

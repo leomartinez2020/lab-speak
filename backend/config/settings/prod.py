@@ -1,3 +1,5 @@
+import os
+
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F403
@@ -7,6 +9,12 @@ if not SECRET_KEY:
     raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set in production.")
 if AUDIO_STORAGE != "s3" or not (S3_BUCKET and AWS_REGION):
     raise ImproperlyConfigured("Production needs AUDIO_STORAGE=s3, S3_BUCKET and AWS_REGION.")
+# boto3 reads these straight from the environment. A stray "\r" or space (from a CRLF
+# copy on Windows) makes every presigned URL fail with SignatureDoesNotMatch, silently.
+for _name in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"):
+    _value = os.environ.get(_name)
+    if _value is not None and _value != _value.strip():
+        raise ImproperlyConfigured(f"{_name} has leading or trailing whitespace.")
 
 DEBUG = False
 
@@ -23,6 +31,12 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_HSTS_SECONDS = 3600
 # Deliberately off while we serve from *.run.app, whose subdomains we don't control.
 SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]
+
+# Firebase Hosting strips every cookie except `__session` before forwarding requests to
+# Cloud Run, so the admin session must use that name, and the CSRF token lives in the
+# session instead of its own cookie.
+SESSION_COOKIE_NAME = "__session"
+CSRF_USE_SESSIONS = True
 
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},

@@ -6,6 +6,7 @@ A pronunciation trainer for scientific and technical English. The source of trut
 - Build one step from `spec.md` section 12 per session. Plan first and wait for approval. Do not build ahead.
 - Read `PROGRESS.md` first: it records which steps are done, which are pending, and open items. Update it at the end of each step.
 - Write tests with each feature. Commit only after the human approves the step.
+- Git: never commit to `main`. Start each change on a new branch (`step-N-<name>`, `fix/<topic>` or `docs/<topic>`), push it and open a pull request. The human merges it. CI must pass on the PR.
 - Never print, log or commit secrets. Do not read `.env`. When you add a variable, also add it to `.env.example`.
 - Check the current Gemini SDK docs before writing calls to it. Tests never call real Gemini or S3.
 - If the spec is ambiguous or wrong, ask.

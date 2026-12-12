@@ -13,13 +13,13 @@ Live:
 
 | # | Step | Commit | Verified |
 |---|---|---|---|
-| 1 | Django project, custom user, models, migrations, `CLAUDE.md` | d184193 | 25 tests. Neon dev branch instead of Docker Compose Postgres, because Docker isn't installed (human's choice). |
-| 2 | Django admin, `seed_words` (30 US-English words, 6 categories) | e6a9e6d | 58 tests; seeding twice creates nothing the second time |
-| 3 | Catalog API, OpenAPI schema, CI | eb775ef | 89 tests; Swagger checked by the human |
-| 4 | Early deploy: Cloud Run (us-east4) and Neon production branch | 3093466 | Smoke checks on the public URL; admin and Swagger checked by the human |
-| 5 | Gemini TTS trial script | 3b0e79e | 20 valid WAVs; the human chose `gemini-3.8-flash-tts` with voice `Iapetus` |
-| 6 | S3 storage, `generate_audio`, audio approval in admin | dcce287 | 150 tests; real audio generated on dev, approved and played |
-| 7 | Vue app (word list, detail, playback), Firebase Hosting | 2d3d30f | 155 backend tests, 37 Vitest, 8 Playwright, live smoke check; the human tested on phone and desktop |
+| 1 | Django project, custom user, models, migrations, `CLAUDE.md` | b0200f0 | 25 tests. Neon dev branch instead of Docker Compose Postgres, because Docker isn't installed (human's choice). |
+| 2 | Django admin, `seed_words` (30 US-English words, 6 categories) | 0b63d95 | 58 tests; seeding twice creates nothing the second time |
+| 3 | Catalog API, OpenAPI schema, CI | 26ce603 | 89 tests; Swagger checked by the human |
+| 4 | Early deploy: Cloud Run (us-east4) and Neon production branch | e194e5a | Smoke checks on the public URL; admin and Swagger checked by the human |
+| 5 | Gemini TTS trial script | 27545d9 | 20 valid WAVs; the human chose `gemini-3.8-flash-tts` with voice `Iapetus` |
+| 6 | S3 storage, `generate_audio`, audio approval in admin | 9b9ac5d | 150 tests; real audio generated on dev, approved and played |
+| 7 | Vue app (word list, detail, playback), Firebase Hosting | ad51060 | 155 backend tests, 37 Vitest, 8 Playwright, live smoke check; the human tested on phone and desktop |
 
 Step 7 also fixed three things found while generating production audio:
 - Gemini calls now time out after 90 s, and timeouts are retried. A call that never answered had hung `generate_audio`.

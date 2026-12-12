@@ -40,7 +40,7 @@ Each step starts in plan mode and waits for the human's approval, and is committ
 
 - **Production content:** only 2 of the 30 words are published (algorithm, cytoplasm). All 60 recordings exist in production with status ready. The rest need approval, a source note and publishing in admin.
 - **"Slow" style is weak:** for some words, the slow recording is about as long as the normal one. Examples: cytoplasm (1.42 s against 1.28 s), and on dev, enzyme, asymptote, cache, chromosome, meiosis, photon, quantum and theorem. One option is a stronger slow style in `apps/catalog/audio.py` `STYLES`. Changing it changes the content hash, so every slow recording would be regenerated and approved again.
-- **`frontend/README.md`** is still the scaffold's text. The real README is part of step 10.
+- **README:** a short root `README.md` (project overview for recruiters) exists. Step 10 still adds the full setup and usage README. `frontend/README.md` is still the scaffold's text.
 - **Not pushed:** the repo has no git remote yet, so the commits are local only and CI has never run on GitHub.
 - **After the MVP:** spec §13.
 

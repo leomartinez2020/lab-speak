@@ -4,6 +4,7 @@ A pronunciation trainer for scientific and technical English. The source of trut
 
 ## Working rules
 - Build one step from `spec.md` section 12 per session. Plan first and wait for approval. Do not build ahead.
+- Read `PROGRESS.md` first: it records which steps are done, which are pending, and open items. Update it at the end of each step.
 - Write tests with each feature. Commit only after the human approves the step.
 - Never print, log or commit secrets. Do not read `.env`. When you add a variable, also add it to `.env.example`.
 - Check the current Gemini SDK docs before writing calls to it. Tests never call real Gemini or S3.

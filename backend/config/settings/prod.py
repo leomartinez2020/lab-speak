@@ -1,10 +1,12 @@
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F403
-from .base import SECRET_KEY
+from .base import AUDIO_STORAGE, AWS_REGION, S3_BUCKET, SECRET_KEY
 
 if not SECRET_KEY:
     raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set in production.")
+if AUDIO_STORAGE != "s3" or not (S3_BUCKET and AWS_REGION):
+    raise ImproperlyConfigured("Production needs AUDIO_STORAGE=s3, S3_BUCKET and AWS_REGION.")
 
 DEBUG = False
 

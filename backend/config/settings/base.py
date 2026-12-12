@@ -103,6 +103,9 @@ LOGGING = {
     "loggers": {
         "django": {"handlers": ["console"], "level": "INFO", "propagate": False},
         "django.request": {"handlers": ["console"], "level": "WARNING", "propagate": False},
+        # Per-request INFO lines from the SDKs drown out command output.
+        "httpx": {"level": "WARNING"},
+        "botocore": {"level": "WARNING"},
     },
 }
 
@@ -132,3 +135,15 @@ SPECTACULAR_SETTINGS = {
     "SCHEMA_PATH_PREFIX": r"/api/v1",
     "COMPONENT_SPLIT_REQUEST": True,
 }
+
+# --- Audio (spec section 7) ----------------------------------------------------
+
+GEMINI_TTS_MODEL = env("GEMINI_TTS_MODEL", default="") or "gemini-3.8-flash-tts"
+GEMINI_TTS_VOICE = env("GEMINI_TTS_VOICE", default="") or "Iapetus"
+# "fake" keeps local development free of cloud accounts (spec section 9).
+TTS_PROVIDER = env("TTS_PROVIDER", default="fake")  # gemini | fake
+AUDIO_STORAGE = env("AUDIO_STORAGE", default="fake")  # s3 | fake
+AWS_REGION = env("AWS_REGION", default="")
+S3_BUCKET = env("S3_BUCKET", default="")
+AUDIO_URL_EXPIRES = 15 * 60  # presigned URLs expire after 15 minutes (spec section 6)
+LOCAL_AUDIO_ROOT = REPO_ROOT / ".local_audio"

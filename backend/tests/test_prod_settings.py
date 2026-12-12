@@ -17,6 +17,9 @@ PROD_ENV = {
     "DATABASE_URL_DIRECT": "postgres://u:p@db.invalid:5432/app",
     "ALLOWED_HOSTS": "labspeak-api-123.us-east4.run.app",
     "CSRF_TRUSTED_ORIGINS": "https://labspeak-api-123.us-east4.run.app",
+    "AUDIO_STORAGE": "s3",
+    "S3_BUCKET": "labspeak-audio-test",
+    "AWS_REGION": "us-east-1",
 }
 
 
@@ -71,3 +74,9 @@ def test_prod_refuses_to_start_without_secret_key():
     result = run(["-c", "import django; django.setup()"], DJANGO_SECRET_KEY="")
     assert result.returncode != 0
     assert "DJANGO_SECRET_KEY must be set in production" in result.stderr
+
+
+def test_prod_refuses_to_start_without_s3_storage():
+    result = run(["-c", "import django; django.setup()"], AUDIO_STORAGE="fake")
+    assert result.returncode != 0
+    assert "Production needs AUDIO_STORAGE=s3" in result.stderr

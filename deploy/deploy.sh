@@ -13,6 +13,7 @@ NUMBER="$(project_number)"
 HOST="${SERVICE}-${NUMBER}.${REGION}.run.app"
 
 SECRETS="DJANGO_SECRET_KEY=${SECRET_DJANGO_KEY}:latest,DATABASE_URL=${SECRET_DB_URL}:latest"
+AWS_SECRETS="AWS_ACCESS_KEY_ID=${SECRET_AWS_KEY_ID}:latest,AWS_SECRET_ACCESS_KEY=${SECRET_AWS_SECRET}:latest"
 
 echo "== Build $REF (Cloud Build)"
 gc builds submit backend --tag="$REF"
@@ -29,14 +30,15 @@ hosts_env() {  # comma-separated hosts -> env vars, using @ as the list delimite
   local hosts="$1" origins=""
   IFS=',' read -ra list <<<"$hosts"
   for h in "${list[@]}"; do origins+="${origins:+,}https://$h"; done
-  printf '^@^ALLOWED_HOSTS=%s@CSRF_TRUSTED_ORIGINS=%s' "$hosts" "$origins"
+  printf '^@^ALLOWED_HOSTS=%s@CSRF_TRUSTED_ORIGINS=%s@AUDIO_STORAGE=s3@AWS_REGION=%s@S3_BUCKET=%s' \
+    "$hosts" "$origins" "$S3_REGION" "$S3_BUCKET"
 }
 
 echo "== Deploy service $SERVICE"
 gc run deploy "$SERVICE" --region="$REGION" --image="$REF" \
   --service-account="$RUN_SA" --allow-unauthenticated \
   --min-instances=0 --max-instances=2 --memory=512Mi --cpu=1 --timeout=60 \
-  --set-secrets="$SECRETS" \
+  --set-secrets="${SECRETS},${AWS_SECRETS}" \
   --set-env-vars="$(hosts_env "$HOST")"
 
 # Cloud Run may also serve a second (hash-based) URL. Allow every URL it reports.

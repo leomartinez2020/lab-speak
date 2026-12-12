@@ -20,6 +20,9 @@ dist/
 # TTS trial output (spec 7.1)
 tts_trial_output/
 
+# Fake audio storage for local development
+.local_audio/
+
 # Editors / OS
 .vscode/
 .idea/

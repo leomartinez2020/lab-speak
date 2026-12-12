@@ -34,3 +34,13 @@ env_value() {
   value="${value#\'}"; value="${value%\'}"
   printf '%s' "$value"
 }
+
+# --- AWS S3 audio storage (spec section 9) ---
+AWS_ACCOUNT="663002155908"
+S3_REGION="us-east-1"
+S3_BUCKET="labspeak-audio-${AWS_ACCOUNT}"
+AWS_APP_USER="labspeak-app"
+AWS_POLICY_NAME="labspeak-audio-rw"
+AWS_POLICY_ARN="arn:aws:iam::${AWS_ACCOUNT}:policy/${AWS_POLICY_NAME}"
+SECRET_AWS_KEY_ID="aws-access-key-id"
+SECRET_AWS_SECRET="aws-secret-access-key"

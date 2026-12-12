@@ -13,3 +13,7 @@ DATABASES = {"default": database_config("DATABASE_URL_DIRECT")}
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 # No collectstatic in tests; stop WhiteNoise warning about a missing STATIC_ROOT.
 STATIC_ROOT = None
+
+# Tests never call real Gemini or S3 (spec section 10).
+TTS_PROVIDER = "fake"
+AUDIO_STORAGE = "fake"

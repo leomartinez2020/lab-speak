@@ -1,7 +1,9 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from .models import Category, Word
+from services.storage import get_storage
+
+from .models import AudioAsset, Category, Word
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -41,8 +43,16 @@ class WordDetailSerializer(WordListSerializer):
 
     @extend_schema_field(AudioUrlsSerializer)
     def get_audio(self, word: Word) -> dict:
-        # Step 6 fills these with presigned S3 URLs for approved assets only.
-        return {"normal": None, "slow": None}
+        """Presigned URLs (15 minutes) for approved audio only; null otherwise."""
+        urls = dict.fromkeys(AudioAsset.Variant.values)
+        approved = getattr(word, "approved_audio", None)
+        if approved is None:
+            approved = word.audio_assets.filter(status=AudioAsset.Status.APPROVED)
+        if approved:
+            storage = self.context.get("storage") or get_storage()
+            for asset in approved:
+                urls[asset.variant] = storage.url(asset.s3_key)
+        return urls
 
 
 class WordFilterSerializer(serializers.Serializer):

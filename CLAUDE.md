@@ -24,6 +24,22 @@ Run these from `backend/`:
   - The seed file is `apps/catalog/seed/words_v1.json`. Bump the version if its format changes.
   - Re-running only adds missing words. `--update` overwrites content fields but never `is_published` or `source_note`.
 
+## Audio (step 6)
+- Generate audio: `uv run python manage.py generate_audio [--word SLUG] [--category SLUG] [--force] [--dry-run]`
+  - It skips any asset whose content hash already exists with status ready, approved or rejected, and retries failed or pending ones.
+  - It exits non-zero if anything failed.
+- Services:
+  - `services/tts.py` has `GeminiTTS` and `FakeTTS`, selected by `TTS_PROVIDER` (`gemini` or `fake`).
+  - `services/storage.py` has `S3Storage`, `LocalFakeStorage` (writes to `.local_audio/`, served at `/dev-audio/` only when DEBUG is on) and `MemoryStorage`, selected by `AUDIO_STORAGE` (`s3` or `fake`).
+  - dev and test default to fake. prod requires s3.
+- Review: in admin, Audio assets, or the inline on each word. Play each file next to the IPA, then use Approve or Reject.
+  - The database allows only one approved asset per word and variant. Approving a new one moves the old one back to ready.
+  - To fix a bad recording, edit the word's `tts_text` and regenerate.
+- The API returns presigned URLs (15 minutes) for approved audio only.
+- AWS setup:
+  - `bash deploy/aws-setup.sh` creates the private bucket `labspeak-audio-663002155908` (us-east-1) and the IAM user `labspeak-app`, which can only Get and Put on `audio/*`.
+  - `bash deploy/aws-keys.sh` writes the user's key to `.env` and Secret Manager without printing it.
+
 ## TTS trial (step 5, `backend/scripts/tts_trial.py`)
 This script runs alone, with no Django. Run these from `backend/`:
 - `uv run python scripts/tts_trial.py [--dry-run] [--model M] [--voice V] [--force] [--word SLUG --text RESPELLING]`
@@ -47,7 +63,7 @@ This script runs alone, with no Django. Run these from `backend/`:
 - Deploy: `bash deploy/deploy.sh`. It builds with Cloud Build, runs the `labspeak-migrate` job, deploys `labspeak-api` and runs the smoke check.
 - Smoke check: `bash deploy/smoke.sh https://<service-url>`
 - Prod DB commands: the **human** runs `bash deploy/with-prod-db.sh seed_words|createsuperuser` in their own terminal.
-- Runtime: gunicorn and WhiteNoise. The service is public, with min 0 and max 2 instances. The runtime service account `labspeak-run` can only read its 3 secrets.
+- Runtime: gunicorn and WhiteNoise. The service is public, with min 0 and max 2 instances. The runtime service account `labspeak-run` can only read its secrets (Django key, database URLs, AWS key).
 
 ## CI
 - The workflow is `.github/workflows/ci.yml`. It runs ruff, a format check, `makemigrations --check`, a schema drift check and pytest.

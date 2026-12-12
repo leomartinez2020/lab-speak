@@ -88,6 +88,12 @@ class AudioAsset(models.Model):
                 fields=["word", "variant", "content_hash"],
                 name="audioasset_unique_word_variant_hash",
             ),
+            # The API serves one approved recording per word and variant.
+            models.UniqueConstraint(
+                fields=["word", "variant"],
+                condition=models.Q(status="approved"),
+                name="audioasset_one_approved_per_variant",
+            ),
         ]
 
     def __str__(self) -> str:

@@ -22,6 +22,7 @@ ENV PATH="/app/.venv/bin:$PATH" \
 # Cloud Run injects the real values from Secret Manager.
 RUN DJANGO_SECRET_KEY=build-only-placeholder \
     DATABASE_URL=postgres://build:build@localhost:5432/build \
+    AUDIO_STORAGE=s3 S3_BUCKET=build-only AWS_REGION=us-east-1 \
     python manage.py collectstatic --noinput
 
 RUN useradd --system --uid 10001 --no-create-home app && chown -R app /app/staticfiles

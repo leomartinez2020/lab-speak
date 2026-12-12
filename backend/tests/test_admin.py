@@ -55,6 +55,11 @@ def word_form(category, **overrides):
         "source_note": "",
         "definition": "A compound with the same formula but a different structure.",
         "example_sentence": "Glucose and fructose are isomers.",
+        # Management form of the read-only audio inline, as a browser would send it.
+        "audio_assets-TOTAL_FORMS": "0",
+        "audio_assets-INITIAL_FORMS": "0",
+        "audio_assets-MIN_NUM_FORMS": "0",
+        "audio_assets-MAX_NUM_FORMS": "1000",
     }
     data.update(overrides)
     return data

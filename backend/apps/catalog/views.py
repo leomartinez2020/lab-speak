@@ -1,11 +1,13 @@
-from django.db.models import Count, Q
+from django.conf import settings
+from django.db.models import Count, Prefetch, Q
+from django.http import FileResponse, Http404
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import mixins, serializers, viewsets
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .filters import filter_words
-from .models import Category, Word
+from .models import AudioAsset, Category, Word
 from .serializers import (
     CategorySerializer,
     WordDetailSerializer,
@@ -33,6 +35,14 @@ class WordViewSet(viewsets.ReadOnlyModelViewSet):
         queryset = Word.objects.filter(is_published=True).select_related("category")
         if self.action == "list":
             queryset = filter_words(queryset, self.request.query_params)
+        if self.action == "retrieve":
+            queryset = queryset.prefetch_related(
+                Prefetch(
+                    "audio_assets",
+                    queryset=AudioAsset.objects.filter(status=AudioAsset.Status.APPROVED),
+                    to_attr="approved_audio",
+                )
+            )
         return queryset.order_by("text")
 
     def get_serializer_class(self):
@@ -53,3 +63,19 @@ class HealthView(APIView):
     )
     def get(self, request):
         return Response({"status": "ok"})
+
+
+def dev_audio(request, key: str):
+    """Serve fake-storage audio in local development only (DEBUG and AUDIO_STORAGE=fake)."""
+    if not settings.DEBUG or settings.AUDIO_STORAGE != "fake":
+        raise Http404
+    from services.storage import LocalFakeStorage
+
+    storage = LocalFakeStorage(settings.LOCAL_AUDIO_ROOT)
+    try:
+        path = storage.path(key)
+    except ValueError as error:
+        raise Http404 from error
+    if not path.is_file():
+        raise Http404
+    return FileResponse(path.open("rb"), content_type="audio/wav")
